@@ -141,7 +141,11 @@ The tasks.md should be immediately executable - each task must be specific enoug
 
 **CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
 
-**Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
+**Tests are REQUIRED for behavior changes**: Generate focused automated test tasks for every
+behavior-changing user story, using the project's existing test tooling and covering the primary
+behavior plus relevant failure or boundary cases. Do not omit test tasks just because tests were
+not explicitly requested. Test tasks may be omitted only when the change does not alter behavior,
+such as a documentation-only change.
 
 ### Checklist Format (REQUIRED)
 

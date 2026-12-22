@@ -9,7 +9,10 @@ description: "Task list template for feature implementation"
 
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: Every behavior-changing user story MUST include focused automated test tasks using
+the project's existing test tooling. Cover the primary behavior and relevant failure or boundary
+cases. Do not omit tests because they were not explicitly requested; omit them only for changes
+that do not alter behavior, such as documentation-only changes.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
