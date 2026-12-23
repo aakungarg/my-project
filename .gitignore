@@ -21,3 +21,6 @@ ENV/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# Local incident inventory; never publish supplied listing data
+/data/lisbon_open_listings_2026-11-16.csv

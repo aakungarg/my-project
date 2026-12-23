@@ -1,12 +1,57 @@
 # my-project
 
-A Python project starter and specification repository for stranded guest support.
+A FastMCP server and specification repository for stranded guest support.
 
-The installable package is `my_project`, located in `src/my_project/`. The project has no
-runtime dependencies. Install it in editable mode with:
+The installable package is `my_project`, located in `src/my_project/`. Install it in editable
+mode with:
 
 ```bash
-python -m pip install -e .
+.venv/bin/python -m pip install -e .
+```
+
+## FastMCP server
+
+**Build instruction**
+
+> Read `specs/002-stranded-ticket-routing/spec.md`. Build a FastMCP server in Python with six
+> typed tools: `lookup_reservation`, `search_open_listings`, `hold_booking`, `issue_refund`,
+> `message_host`, `handoff_to_safety_agent`. Load the Lisbon Open Listings Export (16 Nov 2026)
+> at server start. Each tool takes typed inputs and returns a small dict.
+
+| Tool | Description | Typed inputs |
+|---|---|---|
+| `lookup_reservation` | Return authoritative stay details without guest-identifying fields. | `reservation_id: string` |
+| `search_open_listings` | Find available comparable listings; preferred neighborhoods rank, not filter. | `check_in_date: date`, `check_out_date: date`, `party_size: integer`, `original_bedrooms: integer`, `original_nightly_price: number`, `preferred_neighborhoods: optional list[string]`, `limit: integer` (default 5; 1 to 20) |
+| `hold_booking` | Request a hold only for a guest-confirmed, eligible, non-safety stay. | `reservation_id: string`, `listing_id: string`, `guest_confirmed: boolean` |
+| `issue_refund` | Request a policy-eligible refund within the reservation's remaining paid cap. | `reservation_id: string`, `amount: number` |
+| `message_host` | Send a host message for a non-safety case through the configured adapter. | `reservation_id: string`, `message: string` (1-1000 characters) |
+| `handoff_to_safety_agent` | Escalate a reservation with a recorded AirCover safety condition. | `reservation_id: string`, `summary: string` (1-1000 characters) |
+
+**Specification comparison:** The search and booking guards were compared with FR-008 through FR-013: full-stay availability, party and bedroom fit, listing ID range, guest confirmation, and the inclusive 120% nightly-price ceiling. Safety and refund guards were compared with FR-002 through FR-007 and FR-014 through FR-016; 24/7 availability and queue priority (FR-020, FR-023) remain host-level responsibilities.
+
+At startup it loads the 450-row Lisbon open-listings export from
+`data/lisbon_open_listings_2026-11-16.csv`. Set `LISTINGS_EXPORT_PATH` to use another file.
+Startup fails with a clear error if the export is missing or invalid. The supplied export is
+kept locally and ignored by Git; provide it separately when deploying or cloning the project.
+
+Run the server over stdio with:
+
+```bash
+.venv/bin/python -m my_project.server
+```
+
+Inventory search is implemented locally and enforces the date, capacity, bedroom, availability,
+and 120% nightly-price rules. Reservation lookup and action tools use the
+`RescueCrewAdapter` interface; until a provider is configured, they return
+`{"status": "not_configured"}` and do not claim that a real action occurred. A configured
+booking adapter must recheck live availability and enforce the guest-cost and shared-uplift
+limits before placing a hold. Role-specific tool permissions (including the safety agent's
+handoff-only access) must be enforced by the connecting agent host.
+
+Run the focused tests with:
+
+```bash
+.venv/bin/python -m unittest discover -s tests
 ```
 
 ## Stranded Guest Ticket Rules
@@ -68,13 +113,12 @@ choose a refund instead of a new home. A refund closes the stay for those nights
 the nightly price difference multiplied by nights booked. The incident's total uplift budget
 is EUR 9,000 across 60 tickets; EUR 150 is a planning average, not a per-guest cap.
 
-The sample and rules concern the 16 November 2026 Lisbon incident. The referenced 450-listing
-inventory export was not included with the supplied attachments; actual recommendations require
-that export or an equivalent authoritative listing inventory.
+The sample and rules concern the 16 November 2026 Lisbon incident. The source ticket sample
+contains guest data and is not included in this repository.
 
 Guest updates must distinguish pending from confirmed handoffs, holds, bookings, and refunds.
 Never describe a pending action as complete.
 
 The rules are specified in
 [the Stranded Guest Ticket Routing feature](specs/002-stranded-ticket-routing/spec.md). The
-source ticket sample contains guest data and is not included in this repository.
+inventory export itself is supplied separately and is not tracked by Git.

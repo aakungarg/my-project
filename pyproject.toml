@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "Python project starter for my-project."
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "fastmcp>=4.1.8",
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
